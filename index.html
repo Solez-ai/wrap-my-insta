@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Wrapped — 100% Private, Client-Side</title>
+  <meta name="description" content="Upload your Instagram data export ZIP (even multi-GB!) and get a Spotify Wrapped-style breakdown 100% locally in your browser. Zero uploads, zero backend." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LANDING / UPLOAD VIEW -->
+    <section class="landing-view" id="landing-view">
+      <div class="landing-logo" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+          <circle cx="12" cy="12" r="4.2" />
+          <circle cx="17.6" cy="6.4" r="1.2" fill="#fff" stroke="none" />
+        </svg>
+      </div>
+
+      <h1 class="landing-title">Your <span class="grad">Instagram Wrapped</span>.<br />100% in your browser.</h1>
+      <p class="landing-sub">
+        Drop your official Instagram export <strong>.zip</strong> (even <strong>5 GB+</strong>) or unzipped folder.
+        We stream only the tiny JSON files straight from disk — zero uploads, zero backend, and download your own standalone HTML Wrapped forever.
+      </p>
+
+      <div class="privacy-row">
+        <span class="privacy-badge">🔒 Zero Server Uploads</span>
+        <span class="privacy-badge">⚡ ZIP64 Multi-GB Support</span>
+        <span class="privacy-badge">📄 Export Standalone .html</span>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-icon">📦</div>
+        <h2>Drop your Instagram export .zip here</h2>
+        <p>Select <strong>JSON format</strong> when exporting from Meta Accounts Center. Heavy videos & photos are skipped automatically for instant speed.</p>
+        <div class="drop-actions">
+          <button class="pill-btn grad" type="button" id="btn-pick-zip">Choose .zip File</button>
+          <button class="pill-btn" type="button" id="btn-pick-folder">Choose Unzipped Folder</button>
+          <button class="pill-btn" type="button" id="btn-demo">Preview Demo</button>
+        </div>
+        <input type="file" id="input-zip" accept=".zip,application/zip" hidden />
+        <input type="file" id="input-folder" webkitdirectory directory multiple hidden />
+      </div>
+
+      <div class="error-banner" id="error-banner"></div>
+
+      <div class="progress-panel" id="progress-panel">
+        <div class="progress-label">
+          <span id="progress-text">Reading ZIP directory...</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="howto-box">
+        <h3>How to get your Instagram JSON ZIP</h3>
+        1. Open Instagram → <strong>Settings → Accounts Center → Your information and permissions → Download your information</strong>.<br/>
+        2. Pick your profile, select <strong>All time</strong> (or past year), and change Format to <strong>JSON</strong> (important!).<br/>
+        3. Once Meta emails your ZIP, drop it right above — even if it's several GB!
+      </div>
+
+      <footer class="scroll-footer" style="margin-top:8px">
+        Solely designed &amp; developed by <a href="https://solez.me" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.4)"><strong>Solez-ai</strong> (solez.me)</a> · 100% open client-side app
+      </footer>
+    </section>
+
+    <!-- WRAPPED RESULTS VIEW -->
+    <section class="wrapped-view" id="wrapped-view">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="ig-badge" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+              <circle cx="12" cy="12" r="4.2" />
+              <circle cx="17.6" cy="6.4" r="1.2" fill="#fff" stroke="none" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 id="res-title">Instagram Wrapped</h1>
+            <p id="res-meta">Processed locally · Zero bytes uploaded</p>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button class="pill-btn grad" id="btn-export-html">⬇ Download Wrapped (.html)</button>
+          <button class="pill-btn primary" id="btn-play-story">▶ Play Story Mode</button>
+          <button class="pill-btn" id="btn-toggle-blur">👁 Reveal All Blurred</button>
+          <button class="pill-btn" id="btn-reset">↺ New ZIP</button>
+        </div>
+      </header>
+
+      <nav class="filter-strip" id="filter-strip" aria-label="Wrapped categories">
+        <button class="pill-btn active" data-filter="all">All Cards (15)</button>
+        <button class="pill-btn" data-filter="top">Top People & Totals</button>
+        <button class="pill-btn" data-filter="obsession">Obsession & Stalker</button>
+        <button class="pill-btn" data-filter="psych">DM & Chat Psych</button>
+        <button class="pill-btn" data-filter="doom">Doomscroll & Ads</button>
+        <button class="pill-btn" data-filter="ego">Ego & Extras</button>
+      </nav>
+
+      <main class="cards-grid" id="cards-grid"></main>
+
+      <footer class="scroll-footer">
+        100% client-side · Built solely by <a href="https://solez.me" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.4)"><strong>Solez-ai</strong> (solez.me)</a> · Click any card to open Story Mode · Use <code>←</code> / <code>→</code> keys to flip stories.
+        <br />Metrics omitted by Meta's official export (non-liking story viewers, local drafts, link clicks) are noted rather than fabricated.
+      </footer>
+    </section>
+  </div>
+
+  <!-- Fullscreen Story Mode Modal -->
+  <div class="modal-backdrop" id="story-modal" role="dialog" aria-modal="true" aria-label="Instagram Wrapped Story Mode">
+    <button class="modal-close" id="modal-close" aria-label="Close Story Mode">✕</button>
+    <button class="modal-nav-btn prev" id="modal-prev" aria-label="Previous card">‹</button>
+    <div class="modal-stage">
+      <div class="progress-bars" id="progress-bars"></div>
+      <div class="modal-card-slot" id="modal-card-slot"></div>
+    </div>
+    <button class="modal-nav-btn next" id="modal-next" aria-label="Next card">›</button>
+  </div>
+
+  <div class="toast" id="toast">Done!</div>
+
+  <script src="zip-reader.js"></script>
+  <script src="parser.js"></script>
+  <script src="renderer.js"></script>
+  <script>
+    (() => {
+      const landing = document.getElementById("landing-view");
+      const wrapped = document.getElementById("wrapped-view");
+      const dropzone = document.getElementById("dropzone");
+      const inputZip = document.getElementById("input-zip");
+      const inputFolder = document.getElementById("input-folder");
+      const progPanel = document.getElementById("progress-panel");
+      const progText = document.getElementById("progress-text");
+      const progPct = document.getElementById("progress-pct");
+      const progFill = document.getElementById("progress-fill");
+      const errBox = document.getElementById("error-banner");
+
+      let currentData = null;
+
+      function setError(msg) {
+        if (!msg) {
+          errBox.classList.remove("show");
+          errBox.textContent = "";
+          return;
+        }
+        errBox.textContent = msg;
+        errBox.classList.add("show");
+      }
+
+      function setProgress(pct, msg) {
+        progPanel.classList.add("show");
+        progFill.style.width = `${pct}%`;
+        progPct.textContent = `${pct}%`;
+        progText.textContent = msg;
+      }
+
+      function showWrapped(data, isDemo = false) {
+        currentData = data;
+        document.getElementById("res-title").textContent = `Instagram Wrapped ${data.profile.year}`;
+        document.getElementById("res-meta").textContent = isDemo
+          ? `Demo preview (@${data.profile.username}) · Upload your own ZIP to personalize`
+          : `@${data.profile.username} · ${data.profile.archive_gb} GB scanned locally · ${data.profile.media_skipped.toLocaleString()} heavy media files skipped`;
+        landing.style.display = "none";
+        wrapped.classList.add("show");
+        window.IGRenderer.mount(data);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function handleAdapter(adapterPromise) {
+        setError("");
+        try {
+          setProgress(2, "Scanning archive directory...");
+          const adapter = await adapterPromise;
+          const data = await window.IGParser.analyzeExport(adapter, setProgress);
+          showWrapped(data, false);
+        } catch (err) {
+          console.error(err);
+          progPanel.classList.remove("show");
+          setError(err?.message || "Failed to read Instagram export. Make sure it's a valid JSON-format ZIP.");
+        }
+      }
+
+      document.getElementById("btn-pick-zip").addEventListener("click", (e) => {
+        e.stopPropagation();
+        inputZip.click();
+      });
+      document.getElementById("btn-pick-folder").addEventListener("click", (e) => {
+        e.stopPropagation();
+        inputFolder.click();
+      });
+      document.getElementById("btn-demo").addEventListener("click", (e) => {
+        e.stopPropagation();
+        showWrapped(window.IGParser.getDemoData(), true);
+      });
+      dropzone.addEventListener("click", () => inputZip.click());
+
+      inputZip.addEventListener("change", () => {
+        const f = inputZip.files?.[0];
+        if (f) handleAdapter(window.ZipReader.createZipAdapter(f));
+      });
+      inputFolder.addEventListener("change", () => {
+        if (inputFolder.files?.length) handleAdapter(Promise.resolve(window.ZipReader.createFolderAdapter(inputFolder.files)));
+      });
+
+      ["dragenter", "dragover"].forEach((ev) =>
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.add("dragover");
+        })
+      );
+      ["dragleave", "drop"].forEach((ev) =>
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("dragover");
+        })
+      );
+      dropzone.addEventListener("drop", (e) => {
+        const f = e.dataTransfer?.files?.[0];
+        if (!f) return;
+        if (f.name.toLowerCase().endsWith(".zip")) {
+          handleAdapter(window.ZipReader.createZipAdapter(f));
+        } else {
+          setError("Please drop a .zip file (or click 'Choose Unzipped Folder').");
+        }
+      });
+
+      document.getElementById("btn-export-html").addEventListener("click", () => {
+        if (currentData) window.IGRenderer.exportStandaloneHTML(currentData);
+      });
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        wrapped.classList.remove("show");
+        landing.style.display = "flex";
+        progPanel.classList.remove("show");
+        inputZip.value = "";
+        inputFolder.value = "";
+        setError("");
+      });
+    })();
+  </script>
+</body>
+</html>
